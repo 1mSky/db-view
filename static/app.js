@@ -162,7 +162,9 @@ function renderTableList(kw) {
       <span class="exp-ico">${String(t.type).toUpperCase().includes("VIEW") ? "◫" : "▤"}</span>
       <span class="exp-name">${highlightKeyword(t.name, kw)}</span>
       ${t.row_est ? `<span class="exp-rows" title="估算行数">≈${escapeHtml(String(t.row_est))}</span>` : ""}
-      <button class="exp-struct" data-act="struct" title="查看表结构">结构</button>
+      <button class="exp-act" data-act="struct" title="查看表结构">结构</button>
+      <button class="exp-act" data-act="count" title="查询总数据量（COUNT(*)）">总量</button>
+      <button class="exp-act" data-act="ddl" title="查看建表语句（SHOW CREATE TABLE）">DDL</button>
     </div>`).join("");
 }
 
@@ -275,6 +277,29 @@ async function showTableColumns(db, table) {
   }
 }
 
+/* 表快捷查询：总数据量 / DDL */
+function quoteIdentSql(name) {
+  return "`" + String(name).replace(/`/g, "``") + "`";
+}
+
+function runTableShortcut(sql, db, table, crumb) {
+  selectedTable = table;
+  document.querySelectorAll("#tableList .exp-item").forEach(el =>
+    el.classList.toggle("active", el.dataset.table === table));
+  $("expBreadcrumb").textContent = `${db} › ${table} › ${crumb}`;
+  updateExportBtn();
+  setSqlInputValue(sql);
+  runSQL();
+}
+
+function showTableCount(db, table) {
+  runTableShortcut(`SELECT COUNT(*) AS 总行数 FROM ${quoteIdentSql(db)}.${quoteIdentSql(table)};`, db, table, "总量");
+}
+
+function showTableDdl(db, table) {
+  runTableShortcut(`SHOW CREATE TABLE ${quoteIdentSql(db)}.${quoteIdentSql(table)};`, db, table, "DDL");
+}
+
 $("dbList").addEventListener("click", (e) => {
   const item = e.target.closest(".exp-item");
   if (item) loadTables(item.dataset.db);
@@ -284,11 +309,12 @@ $("tableList").addEventListener("click", (e) => {
   const item = e.target.closest(".exp-item");
   if (!item) return;
   const table = item.dataset.table;
-  if (e.target.closest('[data-act="struct"]')) {
-    showTableColumns(selectedDb, table);
-  } else {
-    previewTable(selectedDb, table);
-  }
+  const actBtn = e.target.closest("[data-act]");
+  const act = actBtn && actBtn.dataset.act;
+  if (act === "struct") showTableColumns(selectedDb, table);
+  else if (act === "count") showTableCount(selectedDb, table);
+  else if (act === "ddl") showTableDdl(selectedDb, table);
+  else previewTable(selectedDb, table);
 });
 
 $("refreshDbBtn").addEventListener("click", () => {

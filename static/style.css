@@ -359,13 +359,14 @@ td.null { color: var(--text-dim); font-style: italic; }
 .exp-item:hover { background: var(--panel-2); }
 .exp-item.active { background: var(--panel-2); border-left-color: var(--primary); color: var(--primary); }
 .exp-item .exp-ico { flex: none; opacity: .7; }
-.exp-item .exp-name { overflow: hidden; text-overflow: ellipsis; }
+.exp-item .exp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .exp-item .exp-rows { margin-left: auto; font-size: 10px; color: var(--text-dim); flex: none; }
-.exp-item .exp-struct {
+.exp-item .exp-act {
   flex: none; font-size: 10px; color: var(--text-dim); background: none;
   border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; cursor: pointer;
 }
-.exp-item .exp-struct:hover { color: var(--primary); border-color: var(--primary); }
+.exp-item .exp-act:hover { color: var(--primary); border-color: var(--primary); }
+.exp-item .exp-act[data-act="ddl"] { font-size: 9px; }
 .exp-empty { padding: 16px; color: var(--text-dim); font-size: 12px; text-align: center; }
 .exp-export {
   flex: none; background: none; border: 1px solid var(--border); border-radius: 5px;
